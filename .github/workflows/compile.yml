@@ -1,0 +1,37 @@
+name: Compilar Las Americas RP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lasamericas.pwn'
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar compilador Pawn
+        run: |
+          wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
+          mkdir pawnc
+          tar -xzf pawnc-3.10.10-linux.tar.gz -C pawnc
+
+      - name: Descargar includes SA-MP
+        run: |
+          git clone https://github.com/pawn-lang/samp-stdlib.git includes
+
+      - name: Compilar
+        run: |
+          chmod +x pawnc/bin/pawncc
+          LD_LIBRARY_PATH=pawnc/lib pawnc/bin/pawncc lasamericas.pwn -iincludes -o:lasamericas
+
+      - name: Guardar archivo AMX
+        uses: actions/upload-artifact@v4
+        with:
+          name: LasAmericas-AMX
+          path: lasamericas.amx
+
